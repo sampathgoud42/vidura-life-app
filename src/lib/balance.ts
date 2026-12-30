@@ -5,13 +5,17 @@
  * suggestion is optional and can be dismissed.
  *
  * Protein reference: roughly 0.8 g per kg of body weight a day (ICMR-NIN 2020 RDA),
- * about 46 g for a reference Indian woman and 54 g for a reference man.
+ * about 46 g for a reference Indian woman and 54 g for a reference man. With the
+ * Fitness/Gym focus it's 1.2 g per kg, the lower end of the usual range for people who train.
  */
 import { ACTIVITIES, MEAL_SLOTS, type AudienceId, type CategoryId, type DayPlan, type DietId, type Meal, type MealSlot } from "../data/content";
 import { mealLoad, mealTags } from "./meals";
 import type { DayExtra, DayState } from "./storage";
 
-export const PROTEIN_TARGET: Record<AudienceId, number> = { everyone: 50, women: 46, men: 54 };
+const PROTEIN_TARGET: Record<AudienceId, number> = { everyone: 50, women: 46, men: 54 };
+const PROTEIN_TARGET_FITNESS: Record<AudienceId, number> = { everyone: 72, women: 66, men: 78 };
+export const proteinTarget = (audience: AudienceId, categories: readonly CategoryId[]) =>
+  (categories.includes("fitness") ? PROTEIN_TARGET_FITNESS : PROTEIN_TARGET)[audience];
 
 export const SLOT_ORDER: readonly MealSlot[] = MEAL_SLOTS.map((s) => s.id);
 /** Local minutes by which each slot's meal is usually over. */
@@ -26,12 +30,12 @@ export interface PlateTotals {
   target: number;
 }
 
-export function plateTotals(plan: DayPlan, base: DayPlan, extras: readonly DayExtra[], audience: AudienceId): PlateTotals {
+export function plateTotals(plan: DayPlan, base: DayPlan, extras: readonly DayExtra[], audience: AudienceId, categories: readonly CategoryId[]): PlateTotals {
   const sum = (p: DayPlan) => SLOT_ORDER.reduce((s, k) => s + p[k].protein, 0);
   return {
     protein: sum(plan) + extras.reduce((s, e) => s + e.protein, 0),
     base: sum(base),
-    target: PROTEIN_TARGET[audience],
+    target: proteinTarget(audience, categories),
   };
 }
 
@@ -102,7 +106,7 @@ function lighterHint(m: Meal): string {
 export function balanceSuggestions(input: BalanceInput): Suggestion[] {
   const { plan, base, day, diet, audience, categories, minutes, doneToday } = input;
   const out: Suggestion[] = [];
-  const totals = plateTotals(plan, base, day.extras, audience);
+  const totals = plateTotals(plan, base, day.extras, audience, categories);
   const has = (id: string) => day.extras.some((e) => e.id === id);
   const swapped = SLOT_ORDER.filter((s) => day.swaps[s]);
 
@@ -124,7 +128,7 @@ export function balanceSuggestions(input: BalanceInput): Suggestion[] {
         body:
           dropped >= 5 && swapped.length
             ? `Your swap brought today's plate down by about ${dropped} g of protein. ${pick.title} (${pick.detail}) adds about ${pick.protein} g.`
-            : `Today's plate is about ${totals.protein} g of protein, a little under the ~${totals.target} g most adults need. ${pick.title} (${pick.detail}) adds about ${pick.protein} g.`,
+            : `Today's plate is about ${totals.protein} g of protein, ${categories.includes("fitness") ? `under the ~${totals.target} g that suits regular training` : `a little under the ~${totals.target} g most adults need`}. ${pick.title} (${pick.detail}) adds about ${pick.protein} g.`,
         action: { label: "Add to today", extra: { id: `protein-${pick.id}`, kind: "food", slot, title: pick.title, detail: pick.detail, protein: pick.protein } },
       });
     }
@@ -183,7 +187,7 @@ export function balanceSuggestions(input: BalanceInput): Suggestion[] {
 
   // 4. No movement logged by late afternoon: bring the evening stroll forward.
   const moved = ACTIVITIES.some((a) => a.kind === "move" && doneToday.has(a.id));
-  if (!moved && minutes >= 15 * 60 && minutes < 20 * 60 && !has("move-evening") && !has("walk-dinner"))
+  if (!moved && !categories.includes("fitness") && minutes >= 15 * 60 && minutes < 20 * 60 && !has("move-evening") && !has("walk-dinner"))
     out.push({
       id: "move-evening",
       kind: "add-move",

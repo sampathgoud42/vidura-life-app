@@ -38,7 +38,7 @@ export function TodayPlate({ weekday, onChange }: { weekday: number; onChange: (
   const categories = profile?.categories ?? [];
   const base = dayPlan(prefs, weekday);
   const plan = todayPlan(prefs, weekday, day.swaps);
-  const totals = plateTotals(plan, base, day.extras, prefs.audience);
+  const totals = plateTotals(plan, base, day.extras, prefs.audience, categories);
   const suggestions = balanceSuggestions({ plan, base, day, diet: prefs.diet, audience: prefs.audience, categories, minutes: nowMinutes, doneToday });
   const moves = day.extras.filter((e) => e.kind === "move");
 
@@ -181,9 +181,9 @@ export function TodayPlate({ weekday, onChange }: { weekday: number; onChange: (
         </div>
       )}
 
-      <WeekAhead prefs={prefs} today={now} />
+      <WeekAhead prefs={prefs} today={now} target={totals.target} />
 
-      <p className="plate-note">Protein is a rough estimate for typical home portions (meat and fish weights raw). The guide is about 0.8 g per kg of body weight a day.</p>
+      <p className="plate-note">Protein is a rough estimate for typical home portions (meat and fish weights raw). The guide is about {categories.includes("fitness") ? "1.2" : "0.8"} g per kg of body weight a day.</p>
     </section>
   );
 }

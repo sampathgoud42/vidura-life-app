@@ -19,6 +19,7 @@ import { BreathingGuide } from "./BreathingGuide";
 import { ExtrasScreen } from "./ExtrasScreen";
 import { ConditionGuideScreen } from "./ConditionGuide";
 import { FertilityGuide } from "./FertilityGuide";
+import { FitnessGuide } from "./FitnessGuide";
 import { GuidedMode } from "./GuidedMode";
 import { InsightsScreen } from "./InsightsScreen";
 import { NowScreen } from "./NowScreen";
@@ -31,7 +32,7 @@ export function MainShell() {
   const [settings, setSettings] = useState(false);
   const [guided, setGuided] = useState<Resolved | null>(null);
   const [breath, setBreath] = useState<{ launch: BreathLaunch; activity?: Resolved } | null>(null);
-  /** Open guide: "fertility-tool" for the fertility guide, or a condition guide id. */
+  /** Open guide: "fertility-tool" for the fertility guide, "fitness" for the training guide, or a condition guide id. */
   const [guide, setGuide] = useState<string | null>(null);
   const burst = useLightBurst();
   const toast = useToast();
@@ -87,6 +88,8 @@ export function MainShell() {
             <BreathingGuide onBack={() => openGuide(null)} onTry={openBreath} />
           ) : guide === "fertility-tool" ? (
             <FertilityGuide onBack={() => openGuide(null)} />
+          ) : guide === "fitness" ? (
+            <FitnessGuide onBack={() => openGuide(null)} />
           ) : guide && guideById(guide) ? (
             <ConditionGuideScreen guide={guideById(guide)!} onBack={() => openGuide(null)} />
           ) : (

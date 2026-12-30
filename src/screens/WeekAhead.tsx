@@ -2,7 +2,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useId, useMemo, useState } from "react";
 import { Segmented } from "../components/Controls";
 import { MEAL_SLOTS } from "../data/content";
-import { PROTEIN_TARGET } from "../lib/balance";
 import { dayPlan } from "../lib/plan";
 import type { Prefs } from "../lib/storage";
 import { addDays, formatMinutes, localDateKey, weekdayIndex } from "../lib/time";
@@ -28,7 +27,7 @@ const slotMinutes = (time: string) => {
  * The next six days of the plan, one day at a time. Read-only: meals can be
  * changed on the day itself, from Today's plate.
  */
-export function WeekAhead({ prefs, today }: { prefs: Prefs; today: Date }) {
+export function WeekAhead({ prefs, today, target }: { prefs: Prefs; today: Date; target: number }) {
   const reduced = useReducedMotion();
   const panelId = useId();
   const [open, setOpen] = useState(false);
@@ -52,7 +51,6 @@ export function WeekAhead({ prefs, today }: { prefs: Prefs; today: Date }) {
   );
   const [picked, setPicked] = useState(days[0].id);
   const day = days.find((d) => d.id === picked) ?? days[0];
-  const target = PROTEIN_TARGET[prefs.audience];
 
   return (
     <div className="week-ahead">

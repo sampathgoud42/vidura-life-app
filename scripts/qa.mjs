@@ -241,14 +241,14 @@ try {
 
     await wait(3600);
     await shot(page, "A07-focus");
-    pass("Focus screen shows 9 category tiles", (await page.locator(".tile").count()) === 9);
+    pass("Focus screen shows 10 category tiles", (await page.locator(".tile").count()) === 10);
     pass("Focus screen fits 380px (no horizontal scroll)", (await overflow(page)) <= 0);
     const vfit = await page.evaluate(() => {
       const foot = document.querySelector(".focus-footer").getBoundingClientRect();
       const last = Math.max(...[...document.querySelectorAll(".tile")].map((t) => t.getBoundingClientRect().bottom));
       return { last: Math.round(last), foot: Math.round(foot.top), scroll: document.documentElement.scrollHeight - innerHeight };
     });
-    pass("All 9 tiles visible above the action bar at 380×820", vfit.last <= vfit.foot && vfit.scroll <= 4, JSON.stringify(vfit));
+    pass("All 10 tiles visible above the action bar at 380×820", vfit.last <= vfit.foot && vfit.scroll <= 4, JSON.stringify(vfit));
 
     await page.getByRole("button", { name: "Continue" }).click();
     await wait(400);
@@ -550,7 +550,7 @@ try {
       const tiles = [...document.querySelectorAll(".tile")].map((t) => t.getBoundingClientRect());
       return { n: tiles.length, last: Math.round(Math.max(...tiles.map((r) => r.bottom))), foot: Math.round(foot?.top ?? 0), scroll: document.documentElement.scrollHeight - innerHeight, size: Math.round(tiles[0]?.width ?? 0) };
     });
-    pass(`Desktop ${w}×${h}: 9 tiles visible without scrolling`, fit.n === 9 && fit.last <= fit.foot && fit.scroll <= 4, JSON.stringify(fit));
+    pass(`Desktop ${w}×${h}: 10 tiles visible without scrolling`, fit.n === 10 && fit.last <= fit.foot && fit.scroll <= 4, JSON.stringify(fit));
     await ctx.close();
   }
 
@@ -820,6 +820,48 @@ try {
     const fert = await page.locator("#c-numbers").innerText();
     pass("Fertility ranges for a man: WHO semen limits only", fert.includes("16 million") && !fert.includes("AMH"));
     await ctx.close();
+  }
+
+  // ── M · Fitness/Gym: the session follows age and other focus areas; the training guide
+  {
+    // 4 Jan 2027 is a Monday, 9 Jan a Saturday.
+    const open = async (prefs, categories, day) => {
+      const { ctx, page } = await newPage({}, { fn: (p) => localStorage.getItem("vidura.profile") ?? localStorage.setItem("vidura.profile", JSON.stringify(p)), arg: { ...PROFILE, categories, prefs: { ...PROFILE.prefs, ...prefs } } });
+      await page.clock.setFixedTime(new Date(2027, 0, day, 17, 20));
+      await page.goto(`${BASE}?at=17:20`);
+      await page.locator(".now-screen").waitFor({ timeout: 15000 });
+      return { ctx, page };
+    };
+    const young = await open({ age: "18-29" }, ["fitness"], 4);
+    pass("Fitness 18–29: Monday evening is upper-body training", /Upper body, day A/.test(await young.page.locator("#now-title").innerText()));
+    pass("Fitness: protein guide rises to ~72 g", /~72 g/.test(await young.page.locator(".plate-card").innerText()));
+    await young.ctx.close();
+
+    const old = await open({ age: "70+", diet: "vegan" }, ["bp", "sugar", "fitness"], 4);
+    const card = await old.page.locator(".now-card").innerText();
+    pass("Fitness 70+: Monday evening is strength and balance", /Strength and balance/.test(card));
+    pass("Fitness with BP and sugar: both safety notes on the session", /180\/110/.test(card) && /90 mg\/dL/.test(card));
+    await shot(old.page, "M01-now-70", true);
+    await old.page.locator(".guide-link", { hasText: "Your training guide" }).click();
+    await old.page.locator(".fit-guide").waitFor();
+    await wait(700);
+    await shot(old.page, "M02-guide", true);
+    pass("Training guide has all seven sections", (await old.page.locator(".fit-guide .guide-section").count()) === 7);
+    const fuel = await old.page.locator("#f-fuel").innerText();
+    pass("Training guide: vegan food and drink has no dairy, egg or meat", !/paneer|curd|buttermilk|eggs|chicken|fish/i.test(fuel) && /soy/i.test(fuel));
+    pass("Training guide fits 380px", (await overflow(old.page)) <= 0);
+    await old.page.locator(".fit-guide select").selectOption("18-29");
+    await wait(300);
+    const week = await old.page.locator("#f-week").innerText();
+    pass("Changing age in the guide changes the week", /Upper body, day A/.test(week));
+    pass("Blood pressure swaps Saturday's intervals for steady cardio", !/Intervals/.test(week) && /2 to 3 sets/.test(week));
+    pass("Age saved to the profile", (await old.page.evaluate(() => JSON.parse(localStorage.getItem("vidura.profile")).prefs.age)) === "18-29");
+    await old.ctx.close();
+
+    const none = await open({}, ["gut"], 4);
+    const text = await none.page.locator(".now-screen").innerText();
+    pass("Without the Fitness focus: no gym session or training guide", !/training guide|Upper body|Full body/i.test(text));
+    await none.ctx.close();
   }
 
   // ── L · Extras: book summaries for everyone

@@ -14,6 +14,7 @@ import { formatClock, formatDateLong, formatMinutes, formatPhaseRange, greetingF
 import { useApp } from "../state/AppState";
 import { MealSwapSheet, ProteinChip } from "./MealSwapSheet";
 import { ConditionGuideLinks } from "./ConditionGuide";
+import { FitnessGuideLink } from "./FitnessGuide";
 import { breathLogId, suggestTechnique, type TechniqueId } from "../data/breathwork";
 import { useBreathTimes } from "../components/PracticeTime";
 import { TodayPlate } from "./TodayPlate";
@@ -181,6 +182,8 @@ export function NowScreen({
                 ))}
             </ul>
           </section>
+
+          {categories.includes("fitness") && <FitnessGuideLink onOpen={() => onOpenGuide("fitness")} />}
 
           <BreathingGuideLink onOpen={() => onOpenGuide("breathing")} />
 

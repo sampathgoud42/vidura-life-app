@@ -19,7 +19,7 @@
 export type PhaseId = "dawn" | "morning" | "midday" | "afternoon" | "evening" | "night";
 import type { TechniqueId } from "./breathwork";
 
-export type CategoryId = "cholesterol" | "sugar" | "bp" | "fertility" | "hormonal" | "gut" | "inflammation" | "hair" | "thyroid";
+export type CategoryId = "cholesterol" | "sugar" | "bp" | "fertility" | "hormonal" | "gut" | "inflammation" | "hair" | "thyroid" | "fitness";
 export type RegionId = "pan-indian" | "north-indian" | "telugu" | "tamil" | "kerala" | "bangalore";
 export type DietId = "vegetarian" | "non-vegetarian" | "vegan";
 export type ApproachId = "both" | "modern" | "ayurvedic";
@@ -104,6 +104,10 @@ export interface Activity {
   meal?: MealSlot;
   /** Pull the headline from today's exercise plan. */
   exercise?: boolean;
+  /** Pull the headline and steps from today's gym session (src/data/fitness.ts). */
+  workout?: boolean;
+  /** Only planned for people with this focus. */
+  onlyFor?: CategoryId;
   /** Guided-mode prompts. `{meal}` and `{exercise}` are filled in at runtime. */
   steps: string[];
   breath?: BreathPattern;
@@ -430,6 +434,22 @@ export const CATEGORIES: readonly Category[] = [
       "A South Asian man in his thirties gently checking his hairline in a bright bathroom mirror, a bowl of eggs, dal and pumpkin seeds on the shelf beside him, calm expression",
     ),
   },
+  {
+    id: "fitness",
+    artifactId: "Fitness/Gym (added)",
+    label: "Fitness/Gym",
+    tileLabel: "Fitness/\u200BGym",
+    short: "Fitness",
+    emoji: "💪",
+    blurb: "A weekly gym plan for your age, with the food, rest and soreness care around it.",
+    image: img(
+      "assets/focus/fitness.webp",
+      "1:1",
+      "afternoon",
+      "A man doing a slow squat in a bright room with plants",
+      "A South Asian man doing a goblet squat with a single dumbbell in a bright, uncluttered gym with plants, relaxed focus, a water bottle and a banana on a bench behind him",
+    ),
+  },
 ];
 
 // ── Preferences ("Make it yours") ─────────────────────────────────────────────
@@ -512,6 +532,7 @@ export const ACTIVITIES: readonly Activity[] = [
       "Now today's early drink: {meal}.",
     ],
     focus: {
+      fitness: "Two full glasses. You'll train better later if you start the day hydrated.",
       sugar: "Soaked methi water is a traditional start to the day.",
       gut: "Warm ginger–ajwain or fennel water are gentle alternatives.",
       cholesterol: "A crushed garlic clove in warm water is a classic kitchen ritual.",
@@ -669,6 +690,7 @@ export const ACTIVITIES: readonly Activity[] = [
       "Stop when you feel comfortably satisfied.",
     ],
     focus: {
+      fitness: "Aim for 20 g or more of protein: add paneer, sprouts, tofu, curd or eggs.",
       sugar: "Start with the protein and vegetables; save the grains for last.",
       cholesterol: "Keep the oil light. A teaspoon goes a long way.",
       gut: "A small bowl of curd on the side is a classic pairing.",
@@ -753,6 +775,7 @@ export const ACTIVITIES: readonly Activity[] = [
       "Eat the salad first, slowly.",
     ],
     focus: {
+      fitness: "Your main fuel for this evening: a full portion of dal or other protein, and don't skip the rice or roti.",
       sugar: "Try this order: salad, then dal or sabzi, then rice or roti.",
       gut: "A bowl of homemade curd or buttermilk fits well here.",
       cholesterol: "Cook with mustard or olive oil and go easy on ghee.",
@@ -857,6 +880,7 @@ export const ACTIVITIES: readonly Activity[] = [
       "Sit down while you eat.",
       "Pair it with water or an unsweetened tea.",
     ],
+    focus: { fitness: "This is your pre-gym fuel. Have it 60 to 90 minutes before training, and add a banana." },
     image: img(
       "assets/afternoon/snack.webp",
       "4:5",
@@ -1010,6 +1034,7 @@ export const ACTIVITIES: readonly Activity[] = [
       "Afterwards, the kitchen is closed. Water or herbal tea only.",
     ],
     focus: {
+      fitness: "After training, aim for 20 to 40 g of protein with some rice or roti.",
       sugar: "Finishing early leaves a long, calm overnight break from food.",
       gut: "Warm, cooked food is gentle in the evening.",
       cholesterol: "Go easy on fried sides and cream-based gravies.",
@@ -1073,6 +1098,28 @@ export const ACTIVITIES: readonly Activity[] = [
       "evening",
       "An older couple strolling down a quiet lane at dusk",
       "An older South Asian couple taking an unhurried evening stroll down a quiet tree-lined lane at dusk, street lamps just glowing, amber sky",
+    ),
+  },
+  {
+    id: "evening-gym",
+    phase: "evening",
+    kind: "move",
+    title: "Today's training",
+    summary: "Today's gym session, planned for your age and your other focus areas.",
+    minutes: 45,
+    window: [MIN(17), MIN(18, 30)],
+    categories: ["fitness"],
+    onlyFor: "fitness",
+    workout: true,
+    steps: [],
+    note: "Stop for chest pain, dizziness or a sharp joint pain. Train in the morning instead? Do this session then, and keep the evening easy.",
+    // Shares the wall-sit picture until it has its own.
+    image: img(
+      "assets/afternoon/wall-sit.webp",
+      "4:5",
+      "afternoon",
+      "A woman doing a wall sit against a pale wall at home",
+      "A South Asian woman doing a wall sit exercise against a pale wall at home, back flat, knees bent, relaxed face, a water bottle on the floor beside her, clear afternoon light",
     ),
   },
 
@@ -1156,6 +1203,32 @@ export const ACTIVITIES: readonly Activity[] = [
     ),
   },
   {
+    id: "night-recover",
+    phase: "night",
+    kind: "rest",
+    title: "Ease sore muscles",
+    summary: "Ten quiet minutes for the muscles you used: light massage, easy stretches and slow breathing.",
+    minutes: 10,
+    window: [MIN(20), MIN(21, 30)],
+    categories: ["fitness"],
+    onlyFor: "fitness",
+    steps: [
+      "Press and stroke the tired muscles lightly for a few minutes, with a little warm sesame oil if you like.",
+      "Stretch your calves, thighs and chest gently. Mild tension, never pain.",
+      "Rate the soreness out of ten. Seven or more means no lifting for that muscle tomorrow.",
+      "Lie down, and breathe out for longer than you breathe in.",
+    ],
+    note: "Dark urine with severe muscle pain, swelling or weakness needs hospital care the same day.",
+    // Shares the yoga nidra picture until it has its own.
+    image: img(
+      "assets/night/yoga-nidra.webp",
+      "4:5",
+      "night",
+      "A woman resting on a yoga mat under a soft blanket in dim light",
+      "A South Asian woman resting on her back on a yoga mat under a soft blanket, eyes closed, dim warm lamp at night, deep teal tones",
+    ),
+  },
+  {
     id: "night-triphala",
     phase: "night",
     kind: "ritual",
@@ -1191,6 +1264,7 @@ export const ACTIVITIES: readonly Activity[] = [
       "If your mind is busy, name five things you're grateful for.",
       "Goodnight.",
     ],
+    focus: { fitness: "Seven to nine hours. This is when your muscles do most of their repair." },
     image: img(
       "assets/night/sleep.webp",
       "4:5",
@@ -1243,6 +1317,20 @@ export const TIPS: readonly Tip[] = [
   { id: "bp-pregnancy", category: "bp", audience: "women", kind: "care", icon: "🤰", title: "Blood pressure in pregnancy", body: "Have it checked at every antenatal visit. A severe headache, blurred vision, pain under the ribs or sudden swelling needs urgent care." },
   { id: "bp-pill", category: "bp", audience: "women", kind: "care", icon: "🌸", title: "The pill and menopause", body: "If you take the combined pill, have your blood pressure checked at least once a year. It also tends to rise around menopause, so keep up regular checks." },
   { id: "bp-men-early", category: "bp", audience: "men", kind: "care", icon: "📏", title: "It often starts early", body: "High blood pressure often starts earlier in men and can go unnoticed for years. Check it every year from 40, and every few years before that." },
+
+  // Fitness/Gym
+  { id: "fit-twice", category: "fitness", kind: "move", icon: "🏋️", title: "Each muscle, twice a week", body: "Regularity beats the perfect plan. Two sessions a week for each big muscle group is enough to make progress." },
+  { id: "fit-log", category: "fitness", kind: "habit", icon: "📓", title: "Write your weights down", body: "Note the weight and reps for each lift. When every set hits the top of its range with good form, go up by the smallest step." },
+  { id: "fit-form", category: "fitness", kind: "move", icon: "🎯", title: "Form before weight", body: "If you can't lower it slowly and under control, it's too heavy today." },
+  { id: "fit-sore", category: "fitness", kind: "rest", icon: "💆", title: "Sore? Keep moving gently", body: "Muscle soreness peaks one to three days after a new workout. An easy walk, light massage and sleep help more than lying still." },
+  { id: "fit-sore-goal", category: "fitness", kind: "mind", icon: "🧠", title: "Soreness isn't the score", body: "You can have a great session and feel nothing the next day. Track your lifts, not your aches." },
+  { id: "fit-protein", category: "fitness", kind: "food", icon: "🥚", title: "Protein at every meal", body: "Dal, curd, paneer, soya, eggs, fish or chicken. Spread it over three or four meals rather than one big shake." },
+  { id: "fit-water", category: "fitness", kind: "habit", icon: "💧", title: "Water before you feel dry", body: "Drink through the day and sip while you train. Pale yellow urine means you're doing fine." },
+  { id: "fit-sleep", category: "fitness", kind: "rest", icon: "😴", title: "Sleep is training too", body: "Seven to nine hours. A late, short night costs you more than a missed set." },
+  { id: "fit-coffee", category: "fitness", kind: "food", icon: "☕", title: "Coffee, but not at five", body: "A black coffee before a morning session is fine. Before an evening one, it may keep you up." },
+  { id: "fit-flags", category: "fitness", kind: "care", icon: "🚩", title: "When it's more than soreness", body: "Dark urine with severe muscle pain or weakness, chest pain, or a swollen joint needs a doctor, not another rest day." },
+  { id: "fit-women-bone", category: "fitness", audience: "women", kind: "care", icon: "🦴", title: "Lift for your bones", body: "Bone loss speeds up after menopause. Regular strength training is one of the best habits you can build against it." },
+  { id: "fit-men-steroids", category: "fitness", audience: "men", kind: "care", icon: "🚫", title: "Say no to steroids", body: "Gym steroids can harm the heart and liver, cause hair loss and stop sperm production, sometimes for a long time." },
 
   // Fertility
   { id: "fert-colour", category: "fertility", kind: "food", icon: "🥬", title: "Colourful plates", body: "Leafy greens, lentils, seeds, pomegranate and seasonal fruit keep meals varied and nourishing." },
@@ -1574,6 +1662,26 @@ export const TRICKS: readonly Trick[] = [
     { id: "inf-a-shatavari", audience: "women", icon: "🌸", title: "Shatavari with turmeric", body: "A classic Ayurvedic pairing for women.", herb: true, dietNote: VEGAN_MILK },
   ]),
 
+  // Fitness/Gym
+  ...tricks("fitness", "both", [
+    { id: "fit-b-sattu", icon: "🥤", title: "Sattu after training", body: "Four spoons of sattu in cold water with lemon and roasted jeera: about 8 g of protein, and easy on the stomach." },
+    { id: "fit-b-abhyanga", icon: "💆", title: "Warm-oil massage for sore legs", body: "Ten light minutes with warm sesame oil in the evening, then a warm shower." },
+    { id: "fit-b-bag", icon: "🎒", title: "Pack the bag the night before", body: "Shoes, bottle, towel and a banana by the door. One less reason to skip." },
+    { id: "fit-b-nasal", icon: "🌬️", title: "Three minutes to come down", body: "After the last set, breathe slowly through the nose: in for four, out for six." },
+  ]),
+  ...tricks("fitness", "modern", [
+    { id: "fit-m-reserve", icon: "🎯", title: "Leave two in the tank", body: "Stop a set when you could still do two good reps. You'll progress as well as going to failure, with less soreness." },
+    { id: "fit-m-order", icon: "🔢", title: "Lift first, cardio second", body: "Do your weights while you're fresh, then the bike or treadmill." },
+    { id: "fit-m-creatine", icon: "🥄", title: "Creatine, the plain kind", body: "3 to 5 g of creatine monohydrate a day, at any time. No loading, no fancy versions.", caution: "Not with kidney disease, or in pregnancy, unless your doctor agrees. Tell your doctor you take it before a kidney blood test." },
+    { id: "fit-m-walk", icon: "🚶", title: "Walk off stiff legs", body: "Fifteen easy minutes the day after leg day beats staying on the sofa." },
+  ]),
+  ...tricks("fitness", "ayurvedic", [
+    { id: "fit-a-abhyanga", icon: "💆", title: "Abhyanga on rest days", body: "A slow, warm sesame-oil self-massage before your bath, with light pressure over sore muscles." },
+    { id: "fit-a-half", icon: "🌿", title: "Half your strength (ardhashakti)", body: "The classical advice is to exercise to about half your capacity. It's a sensible rule for new lifters and hot days." },
+    { id: "fit-a-milk", icon: "🥛", title: "Golden milk after dinner", body: "Warm milk with turmeric and black pepper: some protein, and a calm end to a training day.", dietNote: VEGAN_MILK },
+    { id: "fit-a-ashwagandha", icon: "🌱", title: "Ashwagandha", body: "A traditional strength tonic. Small studies suggest a modest benefit for strength, but quality varies a lot between brands.", herb: true, caution: "Avoid it in pregnancy, with thyroid or liver disease, or with sedatives. Check with your doctor first." },
+  ]),
+
   // Hair loss
   ...tricks("hair", "both", [
     { id: "hair-b-keto", icon: "🧴", title: "Ketoconazole shampoo, twice a week", body: "A 2% ketoconazole shampoo two or three times a week, left on for 3 to 5 minutes. A modest, well-tested add-on to your main treatment." },
@@ -1697,6 +1805,12 @@ export const MORNING_ADDS: Record<CategoryId, readonly RoutineStep[]> = {
     { icon: "🥚", text: "Protein at breakfast: eggs, curd, paneer or besan chilla." },
     { icon: "🌻", text: "A few sunflower or pumpkin seeds for selenium and zinc." },
     { icon: "🤰", text: "Planning a pregnancy? Folic acid, and a TSH check first.", audience: "women" },
+  ],
+  fitness: [
+    { icon: "💧", text: "Two glasses of water, so you don't start the day dry." },
+    { icon: "🥚", text: "20 g or more of protein at breakfast: paneer, besan chilla, sprouts, tofu or eggs." },
+    { icon: "🎚️", text: "Rate yesterday's soreness out of ten, and ease today's session if it's four or more." },
+    { icon: "🎒", text: "Pack your gym bag, with a banana for later." },
   ],
   inflammation: [
     { icon: "🟡", text: "Turmeric and a pinch of black pepper in warm water." },
@@ -2056,6 +2170,47 @@ export const FOOD_GUIDES: readonly FoodGuide[] = [
       { name: "Bodybuilding products with DHEA, prohormones or steroids" },
     ],
     // Shares the fertility and sugar food photos: the same nutrients, the same foods to go easy on.
+    enjoyImage: img(
+      "assets/food/fertility-enjoy.webp",
+      "16:9",
+      "evening",
+      "Pomegranate, walnuts, pumpkin seeds, dal and leafy greens",
+      "A calm still life of foods to enjoy: a halved pomegranate, a small bowl of walnuts, a scatter of pumpkin seeds, a bowl of yellow dal, a bunch of spinach and two tomatoes, arranged loosely on a table",
+    ),
+    limitImage: img(
+      "assets/food/sugar-limit.webp",
+      "16:9",
+      "midday",
+      "A hand gently pushing away a plate of mithai and a sugary drink",
+      "A South Asian hand gently pushing away a plate of mithai, with a glass of packaged juice and a slice of white bread set a little apart, calm and non-judgemental",
+    ),
+  },
+  {
+    category: "fitness",
+    intro: "Protein at every meal, carbs around your training, and plenty to drink. The training guide has what to have before, during and after.",
+    enjoy: [
+      { name: "Soya chunks", note: "The most protein for your money", serving: "50 g dry", protein: 26 },
+      { name: "Paneer", serving: "100 g", protein: 18, diets: DAIRY },
+      { name: "Tofu", serving: "100 g", protein: 9 },
+      { name: "Dal, rajma and chana", serving: "1 katori", protein: 8 },
+      { name: "Sattu", note: "As a drink or stuffed in a roti", serving: "4 tbsp", protein: 8 },
+      { name: "Curd, milk and buttermilk", serving: "200 ml milk", protein: 7, diets: DAIRY },
+      { name: "Eggs", serving: "2 eggs", protein: 13, diets: NONVEG },
+      { name: "Chicken and fish", serving: "100 g chicken", protein: 23, diets: NONVEG },
+      { name: "Bananas, sweet potato, oats and rice", note: "Fuel for training" },
+      { name: "Peanuts, almonds and pumpkin seeds", serving: "¼ cup peanuts", protein: 8 },
+      { name: "Water, nimbu pani and tender coconut water", note: "No coconut water with kidney disease" },
+    ],
+    limit: [
+      { name: "Alcohol, above all after training", note: "It gets in the way of sleep and repair" },
+      { name: "Energy drinks and strong pre-workouts", note: "Very large caffeine doses" },
+      { name: "Fried or heavy food just before a session" },
+      { name: "Sugary sports drinks", note: "Only useful in long, hard or very hot sessions" },
+      { name: "Protein bars that are really sweets", note: "Check the sugar on the label" },
+      { name: "Crash diets and skipped meals", note: "You lose muscle along with the weight" },
+      { name: "Mass gainers", note: "Mostly sugar. Rice, dal and a banana do the same job" },
+    ],
+    // Shares the fertility and sugar food pictures, like the hair guide.
     enjoyImage: img(
       "assets/food/fertility-enjoy.webp",
       "16:9",

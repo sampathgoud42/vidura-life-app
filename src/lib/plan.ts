@@ -23,6 +23,7 @@ import {
   type Phase,
   type PhaseId,
 } from "../data/content";
+import { FIT_WITH, gymDay, gymMorning } from "../data/fitness";
 import type { DayExtra, Prefs } from "./storage";
 import { DAY_MINUTES, phaseAt, phaseById, phaseLocalMinutes, phasesAfter, weekdayIndex } from "./time";
 
@@ -92,6 +93,10 @@ export function eligible(a: Activity, prefs: Prefs): boolean {
   return !a.approach || a.approach.includes(prefs.approach);
 }
 
+/** Everything that can be planned in a phase for this person. */
+const phaseActivities = (phase: PhaseId, ctx: PlanContext) =>
+  ACTIVITIES.filter((a) => a.phase === phase && eligible(a, ctx.prefs) && (!a.onlyFor || ctx.categories.includes(a.onlyFor)));
+
 const hash = (s: string) => {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
@@ -119,7 +124,7 @@ function score(a: Activity, ctx: PlanContext, phase: Phase, useWindow: boolean):
 /** Activities for the phase at `ctx.minutes`, best first. */
 export function rankNow(ctx: PlanContext): Activity[] {
   const phase = phaseAt(ctx.minutes);
-  return ACTIVITIES.filter((a) => a.phase === phase.id && eligible(a, ctx.prefs))
+  return phaseActivities(phase.id, ctx)
     .map((a) => ({ a, s: score(a, ctx, phase, true) }))
     .sort((x, y) => y.s - x.s)
     .map((x) => x.a);
@@ -139,7 +144,9 @@ export function resolve(a: Activity, ctx: PlanContext): Resolved {
   const plan = todayPlan(ctx.prefs, weekday, ctx.swaps);
   const meal: Meal | undefined = a.meal ? plan[a.meal] : undefined;
   const added = a.meal ? (ctx.extras ?? []).filter((e) => e.slot === a.meal && e.kind === "food") : [];
-  const exercise = a.exercise ? EXERCISE_PLAN[weekday] : undefined;
+  const fit = { age: ctx.prefs.age, approach: ctx.prefs.approach, categories: ctx.categories };
+  const workout = a.workout ? gymDay(fit, weekday) : undefined;
+  const exercise = a.exercise ? (ctx.categories.includes("fitness") ? gymMorning(fit, weekday) : EXERCISE_PLAN[weekday]) : workout;
   const phaseLabel = phaseById(a.phase).label;
 
   let eyebrow = `${phaseLabel} · ${KIND_LABEL[a.kind]}`;
@@ -175,6 +182,10 @@ export function resolve(a: Activity, ctx: PlanContext): Resolved {
     const an = a.audienceNote?.[ctx.prefs.audience];
     if (an) notes.push(an);
   }
+  if (workout) {
+    if (!ctx.prefs.age) notes.push("Set your age in Settings, and this plan will fit you better.");
+    if (workout.kind !== "rest") notes.push(...FIT_WITH.filter((w) => ctx.categories.includes(w.id)).slice(0, 3).map((w) => w.note));
+  }
   if (a.note) notes.push(a.note);
   const lighter = a.meal && ctx.lighter?.[a.meal];
   if (a.kind === "meal" && lighter) notes.unshift(`Lighter today: ${lighter}.`);
@@ -187,7 +198,7 @@ export function resolve(a: Activity, ctx: PlanContext): Resolved {
     detail,
     extra,
     minutes,
-    steps: a.steps.map(fill).filter(Boolean),
+    steps: (workout?.steps ?? a.steps).map(fill).filter(Boolean),
     focusNote: focusCat ? { category: focusCat, text: a.focus![focusCat]! } : undefined,
     notes,
     matched,
@@ -238,7 +249,7 @@ export function upNext(ctx: PlanContext): TimelineItem[] {
     const pctx: PlanContext = tomorrow
       ? { ...ctx, date, minutes: PHASE_ANCHORS[phase.id], doneToday: new Set(), swaps: undefined, extras: undefined, lighter: undefined }
       : { ...ctx, date, minutes: PHASE_ANCHORS[phase.id] };
-    const list = ACTIVITIES.filter((a) => a.phase === phase.id && eligible(a, ctx.prefs));
+    const list = phaseActivities(phase.id, ctx);
     const best = [...list].sort((x, y) => score(y, pctx, phase, true) - score(x, pctx, phase, true))[0];
     return { phase, headline: resolve(best, pctx), count: list.length, startsIn, tomorrow };
   });

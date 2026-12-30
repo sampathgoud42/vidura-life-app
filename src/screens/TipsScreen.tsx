@@ -7,6 +7,7 @@ import { APP, CATEGORIES, FOOD_GUIDES, TIPS, type CategoryId, type Tip } from ".
 import { haptics } from "../lib/device";
 import { useApp } from "../state/AppState";
 import { ConditionGuideLinks } from "./ConditionGuide";
+import { FitnessGuideLink } from "./FitnessGuide";
 import { BreathingGuideLink } from "./NowScreen";
 import { FoodGuideCard, RoutinesSection, TricksSection } from "./TipsSections";
 
@@ -95,6 +96,8 @@ export function TipsScreen({ onOpenGuide }: { onOpenGuide: (id: string) => void 
 
       {/* Guides sit below whichever tab is open, so the tab's own content comes first. */}
       <div className="tips-guides">
+        {scope.includes("fitness") && <FitnessGuideLink onOpen={() => onOpenGuide("fitness")} />}
+
         <BreathingGuideLink onOpen={() => onOpenGuide("breathing")} />
 
         <ConditionGuideLinks categories={scope} onOpen={onOpenGuide} />
