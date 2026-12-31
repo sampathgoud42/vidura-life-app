@@ -303,12 +303,34 @@ export function loadCycle(): SavedCycle | null {
 export const saveCycle = (c: SavedCycle): boolean => writeRaw(CYCLE_KEY, JSON.stringify({ version: 1, ...c }));
 export const forgetCycle = (): void => removeRaw(CYCLE_KEY);
 
+// ── 30-day rebuild (loaded from a private file, never part of the app) ─────────
+/** The tracker page itself. */
+const REBUILD_KEY = "vidura.rebuild";
+/** Its progress, read and written by the page: { docs, pend }. */
+const REBUILD_PROGRESS_KEY = "rebuild30";
+
+export const loadRebuildPage = (): string | null => readRaw(REBUILD_KEY);
+
+const rebuildProgress = (): unknown => (parse(readRaw(REBUILD_PROGRESS_KEY)) as { docs?: unknown } | null)?.docs ?? {};
+
+export const rebuildBackup = (): string => JSON.stringify({ kind: "vidura-rebuild", page: loadRebuildPage(), progress: rebuildProgress() });
+
+/** Stores a plan file. Returns what went wrong, or null. */
+export function importRebuild(text: string): string | null {
+  const o = parse(text) as { kind?: unknown; page?: unknown; progress?: unknown } | null;
+  if (o?.kind !== "vidura-rebuild" || typeof o.page !== "string" || !o.progress || typeof o.progress !== "object") return "That isn't a 30-day rebuild file.";
+  const saved = writeRaw(REBUILD_KEY, o.page) && writeRaw(REBUILD_PROGRESS_KEY, JSON.stringify({ docs: o.progress, pend: {} }));
+  return saved ? null : "This browser couldn't save the plan. Private browsing or full storage can cause that.";
+}
+
 export function clearAll(): void {
   removeRaw(PROFILE_KEY);
   removeRaw(LOG_KEY);
   removeRaw(DAY_KEY);
   removeRaw(CYCLE_KEY);
   removeRaw(CONTACT_KEY);
+  removeRaw(REBUILD_KEY);
+  removeRaw(REBUILD_PROGRESS_KEY);
 }
 
 export function newId(): string {

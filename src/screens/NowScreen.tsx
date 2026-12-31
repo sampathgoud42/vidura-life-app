@@ -285,7 +285,7 @@ export function BreathingGuideLink({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/** Shown only when the name is "Sampath". That just hides the card; server/rebuild-store.mjs keeps the plan private. */
+/** Shown only when the name is "Sampath". That just hides the card; the plan itself isn't in the app. */
 function RebuildLink({ onOpen }: { onOpen: () => void }) {
   return (
     <button type="button" className="guide-link glass" onClick={onOpen}>
