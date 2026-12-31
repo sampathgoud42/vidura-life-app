@@ -1,9 +1,7 @@
-import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { DEFAULT_ORIGINS, createWellnessHandler, resolveDbFile } from "./server/wellness-db.mjs";
-import { createRebuildHandler } from "./server/rebuild-store.mjs";
 import { PHASES } from "./src/data/content";
 import { THEMES, themeCss } from "./src/lib/palette";
 
@@ -40,19 +38,9 @@ function wellnessApi(env: Record<string, string>): Plugin {
   };
 }
 
-/** Serves the private 30-day rebuild (git-ignored data/rebuild/) on the dev and preview servers. */
-function rebuildStore(): Plugin {
-  const handler = createRebuildHandler(path.resolve(process.env.REBUILD_DIR || "data/rebuild"));
-  return {
-    name: "vidura-rebuild-store",
-    configureServer: (server) => void server.middlewares.use("/api/rebuild", handler),
-    configurePreviewServer: (server) => void server.middlewares.use("/api/rebuild", handler),
-  };
-}
-
 export default defineConfig(({ mode }) => ({
   base: "./",
-  plugins: [react(), tailwindcss(), phaseTokens(), rebuildStore(), wellnessApi({ ...loadEnv(mode, process.cwd(), ""), ...process.env } as Record<string, string>)],
+  plugins: [react(), tailwindcss(), phaseTokens(), wellnessApi({ ...loadEnv(mode, process.cwd(), ""), ...process.env } as Record<string, string>)],
   build: {
     assetsDir: "static",
     target: "es2020",

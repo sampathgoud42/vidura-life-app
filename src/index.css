@@ -4954,7 +4954,23 @@ html.phase-shift *::after {
   background: var(--bg-base);
 }
 .rebuild-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   padding: calc(var(--safe-top) + 6px) var(--gutter) 6px;
+}
+.rebuild-tools {
+  display: flex;
+  gap: 0.5rem;
+}
+.rebuild-pick {
+  position: relative;
+  cursor: pointer;
+}
+.rebuild-pick:focus-within {
+  outline: 2px solid var(--accent);
+  border-radius: 6px;
 }
 .rebuild-page {
   width: 100%;
