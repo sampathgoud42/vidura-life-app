@@ -23,6 +23,7 @@ import { FitnessGuide } from "./FitnessGuide";
 import { GuidedMode } from "./GuidedMode";
 import { InsightsScreen } from "./InsightsScreen";
 import { NowScreen } from "./NowScreen";
+import { RebuildScreen } from "./RebuildScreen";
 import { SettingsSheet } from "./SettingsSheet";
 import { TipsScreen } from "./TipsScreen";
 
@@ -34,6 +35,7 @@ export function MainShell() {
   const [breath, setBreath] = useState<{ launch: BreathLaunch; activity?: Resolved } | null>(null);
   /** Open guide: "fertility-tool" for the fertility guide, "fitness" for the training guide, or a condition guide id. */
   const [guide, setGuide] = useState<string | null>(null);
+  const [rebuild, setRebuild] = useState(false);
   const burst = useLightBurst();
   const toast = useToast();
   const days = lastSevenDays(log, now);
@@ -41,6 +43,7 @@ export function MainShell() {
 
   const closeSettings = useCallback(() => setSettings(false), []);
   const closeGuided = useCallback(() => setGuided(null), []);
+  const closeRebuild = useCallback(() => setRebuild(false), []);
   const closeBreath = useCallback(() => setBreath(null), []);
 
   /** Breathing activities open their technique's interactive session; the rest use the guided timer. */
@@ -94,7 +97,7 @@ export function MainShell() {
             <ConditionGuideScreen guide={guideById(guide)!} onBack={() => openGuide(null)} />
           ) : (
             <>
-              {tab === "now" && <NowScreen onStart={startActivity} onOpenGuide={openGuide} onBreathe={openBreath} />}
+              {tab === "now" && <NowScreen onStart={startActivity} onOpenGuide={openGuide} onBreathe={openBreath} onOpenRebuild={() => setRebuild(true)} />}
               {tab === "tips" && <TipsScreen onOpenGuide={openGuide} />}
               {tab === "insights" && <InsightsScreen />}
               {tab === "extras" && <ExtrasScreen />}
@@ -123,6 +126,8 @@ export function MainShell() {
           </motion.button>
         )}
       </AnimatePresence>
+
+      <AnimatePresence>{rebuild && <RebuildScreen onClose={closeRebuild} />}</AnimatePresence>
 
       <SettingsSheet open={settings} onClose={closeSettings} />
 

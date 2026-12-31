@@ -25,6 +25,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Local APIs hold private, live data: never cached.
+  if (url.pathname.startsWith("/api/")) return;
   // Streamed media (range requests): leave to the browser and HTTP cache.
   if (req.headers.has("range") || url.pathname.includes("/assets/audio/music/")) return;
 

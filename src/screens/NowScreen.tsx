@@ -25,10 +25,12 @@ export function NowScreen({
   onStart,
   onOpenGuide,
   onBreathe,
+  onOpenRebuild,
 }: {
   onStart: (r: Resolved) => void;
   onOpenGuide: (id: string) => void;
   onBreathe: (id: TechniqueId) => void;
+  onOpenRebuild: () => void;
 }) {
   const app = useApp();
   const { profile, prefs, now, nowMinutes, doneToday, complete, undo, day, swapMeal } = app;
@@ -126,7 +128,7 @@ export function NowScreen({
             )}
           </AnimatePresence>
 
-          {profile?.name.toLowerCase() === "sampath" && <RebuildLink />}
+          {profile?.name.toLowerCase() === "sampath" && <RebuildLink onOpen={onOpenRebuild} />}
 
           <section className="also" aria-labelledby="also-h">
             <h2 id="also-h" className="section-title">
@@ -283,22 +285,19 @@ export function BreathingGuideLink({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/**
- * Sampath's own claude.ai artifact. A link, not an iframe: claude.ai refuses to be framed by other sites.
- * The name check only hides the card; the artifact stays private through its claude.ai sharing.
- */
-function RebuildLink() {
+/** Shown only when the name is "Sampath". That just hides the card; server/rebuild-store.mjs keeps the plan private. */
+function RebuildLink({ onOpen }: { onOpen: () => void }) {
   return (
-    <a className="guide-link glass" href="https://claude.ai/artifact/EVqFVF84X9QNgtk7uXyHYs#day" target="_blank" rel="noopener noreferrer">
+    <button type="button" className="guide-link glass" onClick={onOpen}>
       <span className="guide-link-emoji" aria-hidden="true">
         📅
       </span>
       <span className="guide-link-text">
         <span className="guide-link-title">30-day rebuild</span>
-        <span className="guide-link-sub">Opens your day view on claude.ai in a new tab</span>
+        <span className="guide-link-sub">Your day, food, gym, health and log</span>
       </span>
       <ArrowRight size={18} />
-    </a>
+    </button>
   );
 }
 

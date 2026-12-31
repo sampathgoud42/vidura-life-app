@@ -14,6 +14,7 @@ and the earlier Vidura World wellness site (remedies, routines, foods).
   try, tracking pros and cons, egg / sperm health, myths and facts, OTC supplements with evidence verdicts.
 - **Extras** for everyone: short summaries of nine books and ideas, from Ikigai to the I Ching.
 - **Ten focus areas**: cholesterol, blood sugar, blood pressure, thyroid, gut, inflammation, hormonal balance, fertility, hair loss and fitness/gym.
+- **30-day rebuild**: a private tracker shown only for the name "Sampath". Its page, plan and progress live in the git-ignored `data/rebuild/` and are served to the same computer only (`server/rebuild-store.mjs`).
 - **Fitness/Gym**: a weekly training plan by age band and other focus areas (`src/data/fitness.ts`), with a guide to workouts, sore muscles, food and drink.
   Blood pressure follows WHO (under 5 g salt a day, potassium salt substitutes), ESH 2023 (135/85 at home,
   140/90 in clinic), the 2025 AHA/ACC guideline (DASH, less sodium, more potassium, activity, less alcohol)
