@@ -126,6 +126,8 @@ export function NowScreen({
             )}
           </AnimatePresence>
 
+          {profile?.name.toLowerCase() === "sampath" && <RebuildLink />}
+
           <section className="also" aria-labelledby="also-h">
             <h2 id="also-h" className="section-title">
               Also good right now
@@ -278,6 +280,25 @@ export function BreathingGuideLink({ onOpen }: { onOpen: () => void }) {
       </span>
       <ArrowRight size={18} />
     </button>
+  );
+}
+
+/**
+ * Sampath's own claude.ai artifact. A link, not an iframe: claude.ai refuses to be framed by other sites.
+ * The name check only hides the card; the artifact stays private through its claude.ai sharing.
+ */
+function RebuildLink() {
+  return (
+    <a className="guide-link glass" href="https://claude.ai/artifact/EVqFVF84X9QNgtk7uXyHYs#day" target="_blank" rel="noopener noreferrer">
+      <span className="guide-link-emoji" aria-hidden="true">
+        📅
+      </span>
+      <span className="guide-link-text">
+        <span className="guide-link-title">30-day rebuild</span>
+        <span className="guide-link-sub">Opens your day view on claude.ai in a new tab</span>
+      </span>
+      <ArrowRight size={18} />
+    </a>
   );
 }
 
