@@ -9,6 +9,7 @@ import { importRebuild, loadRebuildPage, rebuildBackup } from "../lib/storage";
  */
 export function RebuildScreen({ onClose }: { onClose: () => void }) {
   const [page, setPage] = useState(loadRebuildPage);
+  const [loads, setLoads] = useState(0);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -30,8 +31,8 @@ export function RebuildScreen({ onClose }: { onClose: () => void }) {
       const error = importRebuild(await file.text());
       setMessage(error ?? "");
       if (!error) {
-        setPage(null); // remount the page, so it reads the new progress
-        requestAnimationFrame(() => setPage(loadRebuildPage()));
+        setPage(loadRebuildPage());
+        setLoads((n) => n + 1); // a new key remounts the page, so it reads the new progress
         void navigator.storage?.persist?.();
       }
     }
@@ -80,6 +81,7 @@ export function RebuildScreen({ onClose }: { onClose: () => void }) {
       </header>
       {page ? (
         <iframe
+          key={loads}
           className="rebuild-page"
           srcDoc={page}
           title="30-day rebuild"
