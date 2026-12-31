@@ -6,7 +6,7 @@ import { ArrowRight } from "../components/Icons";
 import { Display } from "../components/Typography";
 import { APPROACHES, AUDIENCES, DEFAULT_PREFS, DIETS, MEAL_SLOTS, REGIONS, WEEKDAYS } from "../data/content";
 import { AGE_BANDS, type AgeBandId } from "../data/labRanges";
-import { PROTEIN_TARGET } from "../lib/balance";
+import { proteinTarget } from "../lib/balance";
 import { dayPlan } from "../lib/plan";
 import type { Prefs } from "../lib/storage";
 import { weekdayIndex } from "../lib/time";
@@ -43,7 +43,7 @@ export function PrefsFields({ prefs, onChange, compact = false }: { prefs: Prefs
       </div>
       <div className="field">
         <p className="field-label" aria-hidden="true">
-          Your age <span className="field-optional">(optional, for lab ranges in the guides)</span>
+          Your age <span className="field-optional">(optional, for your gym plan and the lab ranges in the guides)</span>
         </p>
         <ChoiceGroup
           label="Your age, optional"
@@ -96,7 +96,7 @@ export function KitchenScreen({ onDone }: { onDone: () => void }) {
             ))}
           </motion.ul>
           <p className="plate-preview-total">
-            Whole day ≈ {MEAL_SLOTS.reduce((sum, m) => sum + today[m.id].protein, 0)} g protein · guide ~{PROTEIN_TARGET[prefs.audience]} g
+            Whole day ≈ {MEAL_SLOTS.reduce((sum, m) => sum + today[m.id].protein, 0)} g protein · guide ~{proteinTarget(prefs.audience, profile?.categories ?? [])} g
           </p>
         </GlassCard>
       </div>

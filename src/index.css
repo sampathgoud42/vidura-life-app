@@ -4904,3 +4904,63 @@ html.phase-shift *::after {
 }
 .hand-pose-inset .mudra-art .ma-bg { fill: #eef1e6; }
 .hand-pose-inset .mudra-art { display: block; width: 100%; height: auto; }
+
+/* ── Training guide (Fitness/Gym focus) ──────────────────────────────────── */
+.fit-week {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.fit-week li {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 14px;
+  font-size: 0.92rem;
+}
+.fit-week .is-today {
+  background: var(--accent-soft);
+}
+.fit-day {
+  font-weight: 700;
+}
+.fit-detail {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.fit-label {
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.fit-gap {
+  margin-top: 0.9rem;
+}
+.fit-scale {
+  border-radius: 20px;
+}
+
+/* ── 30-day rebuild ───────────────────────────────────────────────────────── */
+.rebuild {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--bg-base);
+}
+.rebuild-bar {
+  padding: calc(var(--safe-top) + 6px) var(--gutter) 6px;
+}
+.rebuild-page {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.rebuild-missing {
+  padding: 2rem var(--gutter);
+}

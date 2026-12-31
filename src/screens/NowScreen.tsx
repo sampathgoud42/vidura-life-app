@@ -14,6 +14,7 @@ import { formatClock, formatDateLong, formatMinutes, formatPhaseRange, greetingF
 import { useApp } from "../state/AppState";
 import { MealSwapSheet, ProteinChip } from "./MealSwapSheet";
 import { ConditionGuideLinks } from "./ConditionGuide";
+import { FitnessGuideLink } from "./FitnessGuide";
 import { breathLogId, suggestTechnique, type TechniqueId } from "../data/breathwork";
 import { useBreathTimes } from "../components/PracticeTime";
 import { TodayPlate } from "./TodayPlate";
@@ -24,10 +25,12 @@ export function NowScreen({
   onStart,
   onOpenGuide,
   onBreathe,
+  onOpenRebuild,
 }: {
   onStart: (r: Resolved) => void;
   onOpenGuide: (id: string) => void;
   onBreathe: (id: TechniqueId) => void;
+  onOpenRebuild: () => void;
 }) {
   const app = useApp();
   const { profile, prefs, now, nowMinutes, doneToday, complete, undo, day, swapMeal } = app;
@@ -125,6 +128,8 @@ export function NowScreen({
             )}
           </AnimatePresence>
 
+          {profile?.name.toLowerCase() === "sampath" && <RebuildLink onOpen={onOpenRebuild} />}
+
           <section className="also" aria-labelledby="also-h">
             <h2 id="also-h" className="section-title">
               Also good right now
@@ -181,6 +186,8 @@ export function NowScreen({
                 ))}
             </ul>
           </section>
+
+          {categories.includes("fitness") && <FitnessGuideLink onOpen={() => onOpenGuide("fitness")} />}
 
           <BreathingGuideLink onOpen={() => onOpenGuide("breathing")} />
 
@@ -272,6 +279,22 @@ export function BreathingGuideLink({ onOpen }: { onOpen: () => void }) {
       <span className="guide-link-text">
         <span className="guide-link-title">Breathing guide: 8 techniques</span>
         <span className="guide-link-sub">Benefits, best time, when not to do them, and a guided session for each</span>
+      </span>
+      <ArrowRight size={18} />
+    </button>
+  );
+}
+
+/** Shown only when the name is "Sampath". That just hides the card; server/rebuild-store.mjs keeps the plan private. */
+function RebuildLink({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" className="guide-link glass" onClick={onOpen}>
+      <span className="guide-link-emoji" aria-hidden="true">
+        📅
+      </span>
+      <span className="guide-link-text">
+        <span className="guide-link-title">30-day rebuild</span>
+        <span className="guide-link-sub">Your day, food, gym, health and log</span>
       </span>
       <ArrowRight size={18} />
     </button>
